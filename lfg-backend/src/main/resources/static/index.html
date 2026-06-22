@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>發布招募 | LFG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { gaming: { dark: '#0f172a', panel: '#1e293b', accent: '#8b5cf6' } } } } }
+    </script>
+</head>
+<body class="bg-gaming-dark text-white font-sans min-h-screen p-6">
+
+    <div class="max-w-3xl mx-auto">
+        <!-- 導覽列 -->
+        <nav class="flex justify-center gap-4 mb-10 border-b border-gray-700 pb-4">
+            <a href="index.html" class="px-6 py-2 bg-purple-600 text-white font-bold rounded-full shadow-lg shadow-purple-500/30">📝 發布招募</a>
+            <a href="board.html" class="px-6 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold rounded-full transition">👀 查看動態</a>
+        </nav>
+
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400 drop-shadow-lg">
+                尋找你的神隊友
+            </h1>
+        </header>
+
+        <!-- 招募發布表單 -->
+        <section class="bg-gaming-panel p-6 rounded-xl shadow-lg border border-gray-700">
+            <h2 class="text-xl font-semibold mb-4 text-purple-400 border-b border-gray-700 pb-2">填寫招募資訊</h2>
+            <form id="postForm" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-1">遊戲名稱</label>
+                        <input type="text" id="gameName" required class="w-full bg-gray-800 border border-gray-600 rounded p-2 text-white focus:border-purple-500 outline-none" placeholder="例如：英雄聯盟, 傳說對決">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-1">需求條件 (段位/職業)</label>
+                        <input type="text" id="requirement" required class="w-full bg-gray-800 border border-gray-600 rounded p-2 text-white focus:border-purple-500 outline-none" placeholder="例如：白金以上 / 缺補師">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1">聯絡方式</label>
+                    <input type="text" id="contact" required class="w-full bg-gray-800 border border-gray-600 rounded p-2 text-white focus:border-purple-500 outline-none" placeholder="Discord ID 或 遊戲內 ID">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1">想說的話</label>
+                    <textarea id="message" rows="3" class="w-full bg-gray-800 border border-gray-600 rounded p-2 text-white focus:border-purple-500 outline-none" placeholder="例如：晚上 8 點開打，歡樂不氣氛"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white font-bold py-3 px-4 rounded transition duration-200 shadow-lg">
+                    送出招募
+                </button>
+            </form>
+            
+            <!-- 成功提示訊息 (預設隱藏) -->
+            <div id="successMsg" class="hidden mt-4 bg-green-900/50 border border-green-500 text-green-400 p-3 rounded text-center">
+                發布成功！請點擊上方「查看動態」前往佈告欄。
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.getElementById('postForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 1. 抓取表單資料並打包
+            const newPost = {
+                game: document.getElementById('gameName').value,
+                req: document.getElementById('requirement').value,
+                contact: document.getElementById('contact').value,
+                msg: document.getElementById('message').value,
+                time: new Date().toLocaleString()
+            };
+
+            // 2. 使用 fetch 呼叫後端 API (發送 POST 請求)
+            fetch('/api/posts', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json' // 告訴後端我們傳遞的是 JSON 格式的資料
+                },
+                body: JSON.stringify(newPost) // 將 JavaScript 資料轉換成 JSON 字串
+            })
+            .then(response => {
+                // 如果後端成功接收
+                if (response.ok) {
+                    document.getElementById('successMsg').classList.remove('hidden');
+                    document.getElementById('postForm').reset();
+                    setTimeout(() => {
+                        document.getElementById('successMsg').classList.add('hidden');
+                    }, 3000);
+                } else {
+                    alert("伺服器處理失敗，請稍後再試！");
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("網路連線發生錯誤！");
+            });
+        });
+    </script>
+</body>
+</html>
